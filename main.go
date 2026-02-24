@@ -27,7 +27,6 @@ import (
 	"github.com/alecthomas/kingpin/v2"
 	"github.com/prometheus/common/promlog"
 	"github.com/prometheus/common/promlog/flag"
-	"gopkg.in/yaml.v3"
 
 	"github.com/go-kit/log/level"
 	"github.com/prometheus/client_golang/prometheus"
@@ -83,19 +82,6 @@ func run(app *kingpin.Application, args []string, srv *http.Server) (exitCode in
 		prober.Handler(w, r, probes, logger, nil)
 	})
 
-	mux.HandleFunc("/config", func(w http.ResponseWriter, r *http.Request) {
-		sc.RLock()
-		c, err := yaml.Marshal(sc.C)
-		sc.RUnlock()
-		if err != nil {
-			level.Warn(logger).Log("msg", "Error marshalling configuration", "err", err)
-			http.Error(w, err.Error(), http.StatusInternalServerError)
-			return
-		}
-		w.Header().Set("Content-Type", "text/plain")
-		w.Write(c)
-	})
-
 	landingConfig := web.LandingConfig{
 		Name:        "EMQX Exporter",
 		Description: "EMQX Exporter",
@@ -108,10 +94,6 @@ func run(app *kingpin.Application, args []string, srv *http.Server) (exitCode in
 			{
 				Address: "/probe",
 				Text:    "Probe",
-			},
-			{
-				Address: "/config",
-				Text:    "Config",
 			},
 		},
 	}

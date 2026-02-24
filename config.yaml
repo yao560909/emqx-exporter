@@ -1,0 +1,13 @@
+metrics:
+  api_key:
+  api_secret:
+  target: emqx-dashboard:18083
+  scheme: http
+probes:
+  - target: emqx-listeners:1883
+    scheme: mqtt
+    client_id: emqx-exporter
+    username:
+    password:
+    topic: /emqx/probe/status
+    keep_alive: 30
